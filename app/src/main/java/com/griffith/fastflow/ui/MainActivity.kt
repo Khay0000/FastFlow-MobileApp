@@ -11,6 +11,7 @@ import com.griffith.fastflow.ui.DashboardScreen
 import com.griffith.fastflow.ui.HistoryScreen
 import com.griffith.fastflow.ui.SettingsScreen
 import com.griffith.fastflow.ui.theme.FastFlowTheme
+import com.griffith.fastflow.ui.MovementScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +40,7 @@ fun FastFlowApp() {
             DashboardScreen(
                 onNavigateToHistory = { navController.navigate("history") },
                 onNavigateToSettings = { navController.navigate("settings") },
+                onNavigateToMovement = { navController.navigate("movement") },
                 onSessionCompleted = { duration ->
                     lastCompletedDuration = duration
                     completedSessionCount += 1
@@ -54,6 +56,11 @@ fun FastFlowApp() {
         }
         composable("settings") {
             SettingsScreen(onBack = { navController.popBackStack() })
+        }
+        composable("movement") {
+            MovementScreen(
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }

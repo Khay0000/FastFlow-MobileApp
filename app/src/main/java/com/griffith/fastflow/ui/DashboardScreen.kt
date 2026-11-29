@@ -20,7 +20,8 @@ import kotlinx.coroutines.delay
 fun DashboardScreen(
     onNavigateToHistory: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onSessionCompleted: (Long) -> Unit   // New callback that receives the completed duration
+    onNavigateToMovement: () -> Unit,   // New callback
+    onSessionCompleted: (Long) -> Unit
 ) {
     // Tracks whether a fast is currently active
     var isFasting by remember { mutableStateOf(false) }
@@ -131,14 +132,12 @@ fun DashboardScreen(
         Button(
             onClick = {
                 if (!isFasting) {
-                    // Start the fast
                     startTime = System.currentTimeMillis()
                     elapsedSeconds = 0L
                     isFasting = true
                 } else {
-                    // Stop the fast
                     elapsedSeconds = (System.currentTimeMillis() - startTime) / 1000
-                    onSessionCompleted(elapsedSeconds)   // Report the completed duration
+                    onSessionCompleted(elapsedSeconds)
                     isFasting = false
                 }
             },
@@ -206,6 +205,16 @@ fun DashboardScreen(
             ) {
                 Text("Settings")
             }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Movement Tracker button
+        OutlinedButton(
+            onClick = onNavigateToMovement,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Movement Tracker")
         }
 
         Spacer(modifier = Modifier.height(16.dp))
