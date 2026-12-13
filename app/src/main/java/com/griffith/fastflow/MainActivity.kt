@@ -62,8 +62,7 @@ fun FastFlowApp() {
                             dbHelper.insertSession(session)
                         }
                         if (insertedId == -1L) {
-                            // Insertion failed – optionally show a message or log
-                            // For now we simply skip updating the list
+
                         } else {
                             // Refresh the list from the database
                             sessions = withContext(Dispatchers.IO) {
