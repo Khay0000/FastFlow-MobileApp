@@ -75,13 +75,9 @@ fun FastFlowApp() {
             )
         }
         composable("history") {
-            val lastDuration = sessions.firstOrNull()?.duration ?: 0L
-            val sessionCount = sessions.size
-
             HistoryScreen(
                 onBack = { navController.popBackStack() },
-                lastCompletedDuration = lastDuration,
-                completedSessionCount = sessionCount
+                sessions = sessions
             )
         }
         composable("settings") {
