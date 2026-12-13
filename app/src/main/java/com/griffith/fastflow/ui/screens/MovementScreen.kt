@@ -1,4 +1,4 @@
-package com.griffith.fastflow.ui
+package com.griffith.fastflow.ui.screens
 
 import android.content.Context
 import android.hardware.Sensor

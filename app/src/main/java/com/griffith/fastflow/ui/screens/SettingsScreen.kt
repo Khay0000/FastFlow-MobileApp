@@ -1,4 +1,4 @@
-package com.griffith.fastflow.ui
+package com.griffith.fastflow.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable

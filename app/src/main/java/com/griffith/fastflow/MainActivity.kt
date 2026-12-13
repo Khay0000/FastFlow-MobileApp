@@ -7,11 +7,11 @@ import androidx.compose.runtime.*
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.griffith.fastflow.ui.DashboardScreen
-import com.griffith.fastflow.ui.HistoryScreen
-import com.griffith.fastflow.ui.SettingsScreen
+import com.griffith.fastflow.ui.screens.DashboardScreen
+import com.griffith.fastflow.ui.screens.HistoryScreen
+import com.griffith.fastflow.ui.screens.SettingsScreen
 import com.griffith.fastflow.ui.theme.FastFlowTheme
-import com.griffith.fastflow.ui.MovementScreen
+import com.griffith.fastflow.ui.screens.MovementScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
