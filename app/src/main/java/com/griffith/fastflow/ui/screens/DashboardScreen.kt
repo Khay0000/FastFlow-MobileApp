@@ -319,6 +319,11 @@ fun DashboardScreen(
                 onClick = {
                     val intent = Intent(context, SessionDetailActivity::class.java).apply {
                         putExtra("formattedTime", formattedTime)
+                        putExtra("formattedRemaining", formattedRemaining)
+                        putExtra("goalHours", goalHoursLabel)
+                        putExtra("completionPercentage", completionPercentage.toInt())
+                        putExtra("eatingHours", eatingHours)
+                        putExtra("isFasting", isFasting)
                     }
                     context.startActivity(intent)
                 },
