@@ -3,6 +3,7 @@ package com.griffith.fastflow
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.*
@@ -39,14 +40,29 @@ fun FastFlowApp() {
     val dbHelper = remember { FastFlowDatabaseHelper(context) }
     val scope = rememberCoroutineScope()
 
-    // SharedPreferences for fasting schedule
+    // SharedPreferences
     val prefs: SharedPreferences = remember {
         context.getSharedPreferences("fastflow_preferences", Context.MODE_PRIVATE)
     }
 
+    // Schedule preference
     var selectedSchedule by remember {
         mutableStateOf(prefs.getString("fasting_schedule", "16:8") ?: "16:8")
     }
+
+    // Active fasting state (persisted)
+    var isFasting by remember {
+        mutableStateOf(prefs.getBoolean("is_fasting", false))
+    }
+    var fastStartTime by remember {
+        mutableStateOf(prefs.getLong("fast_start_time", 0L))
+    }
+    var activeGoalSeconds by remember {
+        mutableStateOf(prefs.getLong("active_goal_seconds", 0L))
+    }
+
+    // Prevent duplicate saves
+    var isSaving by remember { mutableStateOf(false) }
 
     // List of all saved fasting sessions (newest first)
     var sessions by remember { mutableStateOf<List<FastingSession>>(emptyList()) }
@@ -67,22 +83,58 @@ fun FastFlowApp() {
                 onNavigateToHistory = { navController.navigate("history") },
                 onNavigateToSettings = { navController.navigate("settings") },
                 onNavigateToMovement = { navController.navigate("movement") },
-                onSessionCompleted = { session ->
+                isFasting = isFasting,
+                startTime = fastStartTime,
+                activeGoalSeconds = activeGoalSeconds,
+                selectedSchedule = selectedSchedule,
+                isSaving = isSaving,
+                onStartFast = { startTimestamp, goalSeconds ->
+                    isFasting = true
+                    fastStartTime = startTimestamp
+                    activeGoalSeconds = goalSeconds
+                    prefs.edit()
+                        .putBoolean("is_fasting", true)
+                        .putLong("fast_start_time", startTimestamp)
+                        .putLong("active_goal_seconds", goalSeconds)
+                        .apply()
+                },
+                onStopFast = { session ->
+                    if (isSaving) return@DashboardScreen
+                    isSaving = true
                     scope.launch {
-                        val insertedId = withContext(Dispatchers.IO) {
-                            dbHelper.insertSession(session)
-                        }
-                        if (insertedId == -1L) {
-                            // Handle the case where the insertion failed
-                        } else {
-                            // Refresh the list from the database
-                            sessions = withContext(Dispatchers.IO) {
-                                dbHelper.getAllSessions()
+                        try {
+                            val insertedId = withContext(Dispatchers.IO) {
+                                dbHelper.insertSession(session)
                             }
+                            if (insertedId == -1L) {
+                                withContext(Dispatchers.Main) {
+                                    Toast.makeText(context, "Failed to save fasting session", Toast.LENGTH_SHORT).show()
+                                }
+                            } else {
+                                // Only clear active state after successful insertion
+                                isFasting = false
+                                fastStartTime = 0L
+                                activeGoalSeconds = 0L
+                                prefs.edit()
+                                    .putBoolean("is_fasting", false)
+                                    .putLong("fast_start_time", 0L)
+                                    .putLong("active_goal_seconds", 0L)
+                                    .apply()
+
+                                // Refresh sessions list
+                                sessions = withContext(Dispatchers.IO) {
+                                    dbHelper.getAllSessions()
+                                }
+                            }
+                        } catch (e: Exception) {
+                            withContext(Dispatchers.Main) {
+                                Toast.makeText(context, "Error saving session: ${e.message}", Toast.LENGTH_SHORT).show()
+                            }
+                        } finally {
+                            isSaving = false
                         }
                     }
-                },
-                selectedSchedule = selectedSchedule
+                }
             )
         }
         composable("history") {
@@ -103,7 +155,10 @@ fun FastFlowApp() {
         }
         composable("movement") {
             MovementScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                isFasting = isFasting,
+                startTime = fastStartTime,
+                activeGoalSeconds = activeGoalSeconds
             )
         }
     }
