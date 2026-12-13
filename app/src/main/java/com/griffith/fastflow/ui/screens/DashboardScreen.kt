@@ -1,11 +1,6 @@
 package com.griffith.fastflow.ui.screens
 
-import android.content.Context
 import android.content.Intent
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,20 +11,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.griffith.fastflow.SessionDetailActivity
+import com.griffith.fastflow.data.FastingSession
 import kotlinx.coroutines.delay
-import kotlin.math.abs
-import kotlin.math.sqrt
 
 @Composable
 fun DashboardScreen(
     onNavigateToHistory: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToMovement: () -> Unit,   // New callback
-    onSessionCompleted: (Long) -> Unit
+    onNavigateToMovement: () -> Unit,
+    onSessionCompleted: (FastingSession) -> Unit
 ) {
     // Tracks whether a fast is currently active
     var isFasting by remember { mutableStateOf(false) }
@@ -144,8 +137,19 @@ fun DashboardScreen(
                     elapsedSeconds = 0L
                     isFasting = true
                 } else {
-                    elapsedSeconds = (System.currentTimeMillis() - startTime) / 1000
-                    onSessionCompleted(elapsedSeconds)
+                    val endTime = System.currentTimeMillis()
+                    val durationSeconds = (endTime - startTime) / 1000
+                    elapsedSeconds = durationSeconds   // keep displayed timer in sync with saved duration
+
+                    val session = FastingSession(
+                        startTime = startTime,
+                        endTime = endTime,
+                        duration = durationSeconds,
+                        goalDuration = fastingGoalSeconds,
+                        goalAchieved = durationSeconds >= fastingGoalSeconds
+                    )
+
+                    onSessionCompleted(session)
                     isFasting = false
                 }
             },
