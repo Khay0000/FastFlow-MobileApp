@@ -1,56 +1,59 @@
 package com.griffith.fastflow.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
+private val schedules = listOf("12:12", "14:10", "16:8", "18:6")
+
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
-    // State that remembers the currently selected schedule
-    var selectedSchedule by remember { mutableStateOf("16:8") }
-
-    // Available schedule options
-    val schedules = listOf("12:12", "14:10", "16:8", "18:6")
-
+fun SettingsScreen(
+    onBack: () -> Unit,
+    selectedSchedule: String,
+    onScheduleChanged: (String) -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
+            .background(MaterialTheme.colorScheme.background)
+            .windowInsetsPadding(WindowInsets.systemBars)
+            .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
         Text(
             text = "Settings",
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineLarge
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Shows the currently selected schedule
         Text(
-            text = "Preferred schedule: $selectedSchedule",
-            style = MaterialTheme.typography.bodyLarge
+            text = "Choose your fasting schedule",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Radio buttons for each schedule option
         schedules.forEach { schedule ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .selectable(
-                        selected = (selectedSchedule == schedule),
-                        onClick = { selectedSchedule = schedule }
+                        selected = (schedule == selectedSchedule),
+                        onClick = { onScheduleChanged(schedule) },
+                        role = Role.RadioButton
                     )
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(
-                    selected = (selectedSchedule == schedule),
-                    onClick = { selectedSchedule = schedule }
+                    selected = (schedule == selectedSchedule),
+                    onClick = { onScheduleChanged(schedule) }
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
@@ -60,11 +63,15 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.weight(1f))
 
-        // Existing Back button
-        Button(onClick = onBack) {
-            Text("Back")
+        Button(
+            onClick = onBack,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+        ) {
+            Text("Back to Dashboard")
         }
     }
 }

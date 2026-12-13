@@ -1,5 +1,7 @@
 package com.griffith.fastflow
 
+import android.content.Context
+import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -37,6 +39,15 @@ fun FastFlowApp() {
     val dbHelper = remember { FastFlowDatabaseHelper(context) }
     val scope = rememberCoroutineScope()
 
+    // SharedPreferences for fasting schedule
+    val prefs: SharedPreferences = remember {
+        context.getSharedPreferences("fastflow_preferences", Context.MODE_PRIVATE)
+    }
+
+    var selectedSchedule by remember {
+        mutableStateOf(prefs.getString("fasting_schedule", "16:8") ?: "16:8")
+    }
+
     // List of all saved fasting sessions (newest first)
     var sessions by remember { mutableStateOf<List<FastingSession>>(emptyList()) }
 
@@ -62,7 +73,7 @@ fun FastFlowApp() {
                             dbHelper.insertSession(session)
                         }
                         if (insertedId == -1L) {
-
+                            // Handle the case where the insertion failed
                         } else {
                             // Refresh the list from the database
                             sessions = withContext(Dispatchers.IO) {
@@ -70,7 +81,8 @@ fun FastFlowApp() {
                             }
                         }
                     }
-                }
+                },
+                selectedSchedule = selectedSchedule
             )
         }
         composable("history") {
@@ -80,7 +92,14 @@ fun FastFlowApp() {
             )
         }
         composable("settings") {
-            SettingsScreen(onBack = { navController.popBackStack() })
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+                selectedSchedule = selectedSchedule,
+                onScheduleChanged = { newSchedule ->
+                    selectedSchedule = newSchedule
+                    prefs.edit().putString("fasting_schedule", newSchedule).apply()
+                }
+            )
         }
         composable("movement") {
             MovementScreen(

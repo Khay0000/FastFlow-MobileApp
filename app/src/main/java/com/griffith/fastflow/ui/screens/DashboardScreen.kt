@@ -22,7 +22,8 @@ fun DashboardScreen(
     onNavigateToHistory: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToMovement: () -> Unit,
-    onSessionCompleted: (FastingSession) -> Unit
+    onSessionCompleted: (FastingSession) -> Unit,
+    selectedSchedule: String
 ) {
     // Tracks whether a fast is currently active
     var isFasting by remember { mutableStateOf(false) }
@@ -52,8 +53,15 @@ fun DashboardScreen(
     // Format as HH:MM:SS with leading zeros
     val formattedTime = String.format("%02d:%02d:%02d", hours, minutes, seconds)
 
-    // 16-hour fasting goal
-    val fastingGoalSeconds = 16 * 60 * 60L
+    // Calculate goal based on selected schedule
+    val fastingHours = when (selectedSchedule) {
+        "12:12" -> 12
+        "14:10" -> 14
+        "16:8" -> 16
+        "18:6" -> 18
+        else -> 16
+    }
+    val fastingGoalSeconds = fastingHours * 60 * 60L
     val progress = (elapsedSeconds.toFloat() / fastingGoalSeconds).coerceIn(0f, 1f)
 
     Column(
@@ -111,7 +119,7 @@ fun DashboardScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "16h goal",
+                        text = "${fastingHours}h goal",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
